@@ -20,6 +20,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description: post.excerpt,
     path: `/the-turn/${post.slug}`,
     image: post.imageUrl || undefined,
+    article: { publishedTime: post.publishedAt },
   });
 }
 
