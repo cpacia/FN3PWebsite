@@ -4,7 +4,9 @@
  * reads (see getSponsorshipPackages). Nothing else in the app builds a product
  * URL.
  */
-const SHOP_BASE = (process.env.NEXT_PUBLIC_SHOP_BASE_URL ?? "https://www.fn3pgolf.com").replace(
+// The store's myshopify.com address: fn3pgolf.com now serves this site, so the
+// public domain no longer reaches Shopify.
+const SHOP_BASE = (process.env.NEXT_PUBLIC_SHOP_BASE_URL ?? "https://fn3p-golf.myshopify.com").replace(
   /\/+$/,
   "",
 );

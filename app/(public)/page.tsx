@@ -12,7 +12,7 @@ import { daysUntilTrip, PHOENIX_TRIP } from "@/lib/phoenix";
 import { getSeasonMode } from "@/lib/season";
 import { defaultSeason, getGolfCalendar, nextUp, TOUR_MEMBERSHIP, TOUR_MEMBERSHIP_PRODUCT } from "@/lib/golf";
 import { getMembershipType, listPosts } from "@/lib/providers/front9";
-import { getDropProducts, getProductsByHandle } from "@/lib/shopify";
+import { getDropProducts, getProductsByHandle, isShopifyConfigured } from "@/lib/shopify";
 
 /**
  * Every data source degrades to empty rather than throwing, so this revalidate
@@ -36,11 +36,12 @@ export default async function HomePage() {
       getMembershipType(TOUR_MEMBERSHIP),
     ]);
 
-  // Shopify isn't wired up yet, so products fall back to placeholders drawn from
-  // the store's public catalogue. Delete lib/fixtures/products.ts once
-  // SHOPIFY_STOREFRONT_TOKEN is set -- see docs/brand/design-directions.md.
-  const drop = liveDrop.length > 0 ? liveDrop : PLACEHOLDER_DROP;
-  const tourGoods = liveTourGoods.length > 0 ? liveTourGoods : PLACEHOLDER_TOUR_GOODS;
+  // Placeholders only stand in when Shopify isn't configured at all (local dev
+  // without a token). Once it is, an empty or failed read renders nothing
+  // rather than stale products with dead image links.
+  const shopify = isShopifyConfigured();
+  const drop = shopify ? liveDrop : PLACEHOLDER_DROP;
+  const tourGoods = shopify ? liveTourGoods : PLACEHOLDER_TOUR_GOODS;
 
   // The band shows the whole tour season, not just what's left of it — in the
   // offseason that's last summer's schedule, which still reads as the tour.

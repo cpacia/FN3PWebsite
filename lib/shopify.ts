@@ -236,11 +236,18 @@ async function storefront<T>(
   else init.cache = "no-store";
   try {
     const res = await fetch(`https://${DOMAIN}/api/${VERSION}/graphql.json`, init);
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.error(`[shopify] ${DOMAIN} answered ${res.status}`);
+      return null;
+    }
     const json = (await res.json()) as { data?: T; errors?: { message: string }[] };
-    if (json.errors?.length) return null;
+    if (json.errors?.length) {
+      console.error(`[shopify] ${json.errors.map((e) => e.message).join("; ")}`);
+      return null;
+    }
     return json.data ?? null;
-  } catch {
+  } catch (err) {
+    console.error(`[shopify] request to ${DOMAIN} failed`, err);
     return null;
   }
 }
