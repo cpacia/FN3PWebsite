@@ -386,27 +386,42 @@ const COLLECTION_QUERY = `
 `;
 
 /**
- * Products in a collection, for a card grid or rail. Empty when Shopify isn't
- * configured, the handle doesn't exist, or the request fails.
+ * A collection's title and products, for a card grid or rail. Null when
+ * Shopify isn't configured, the handle doesn't exist, or the request fails.
  */
-export async function getCollectionProducts(
+export async function getCollection(
   handle: string,
   first = 12,
-): Promise<ProductCard[]> {
+): Promise<{ title: string; products: ProductCard[] } | null> {
   const data = await storefront<{
     collectionByHandle: {
       title: string;
       products: { edges: { node: ProductCardNode }[] };
     } | null;
   }>(COLLECTION_QUERY, { handle, first }, 300);
-  return (data?.collectionByHandle?.products.edges ?? []).map(({ node }) =>
-    toProductCard(node),
-  );
+  const collection = data?.collectionByHandle;
+  if (!collection) return null;
+  return {
+    title: collection.title,
+    products: collection.products.edges.map(({ node }) => toProductCard(node)),
+  };
 }
 
-/** The current drop rail on the home page — SHOPIFY_DROP_COLLECTION. */
-export async function getDropProducts(first = 8): Promise<ProductCard[]> {
-  return getCollectionProducts(DROP_COLLECTION, first);
+/**
+ * The current drop on the home page — SHOPIFY_DROP_COLLECTION — under the
+ * collection's own title in Shopify, so renaming it there renames the tab.
+ */
+export async function getDrop(first = 8): Promise<{ title: string; products: ProductCard[] }> {
+  return (await getCollection(DROP_COLLECTION, first)) ?? { title: "", products: [] };
+}
+
+/**
+ * Marked-down merch that can still be bought, best sellers first, for the
+ * home page's sale tab. Rides on the catalogue read the shop already caches.
+ */
+export async function getSaleProducts(first = 8): Promise<ProductCard[]> {
+  const products = await getShopProducts();
+  return products.filter((p) => p.onSale && p.availableForSale).slice(0, first);
 }
 
 const PRODUCTS_BY_HANDLE_QUERY = `

@@ -12,7 +12,7 @@ import { daysUntilTrip, PHOENIX_TRIP } from "@/lib/phoenix";
 import { getSeasonMode } from "@/lib/season";
 import { defaultSeason, getGolfCalendar, nextUp, TOUR_MEMBERSHIP, TOUR_MEMBERSHIP_PRODUCT } from "@/lib/golf";
 import { getMembershipType, listPosts } from "@/lib/providers/front9";
-import { getDropProducts, getProductsByHandle, isShopifyConfigured } from "@/lib/shopify";
+import { getDrop, getProductsByHandle, getSaleProducts, isShopifyConfigured } from "@/lib/shopify";
 
 /**
  * Every data source degrades to empty rather than throwing, so this revalidate
@@ -27,9 +27,10 @@ const TOUR_GOODS_HANDLES = [TOUR_MEMBERSHIP_PRODUCT, "fn3p-ghin-club", PHOENIX_T
 export default async function HomePage() {
   const mode = getSeasonMode();
 
-  const [liveDrop, calendar, turn, liveTourGoods, membership] =
+  const [liveDrop, liveSale, calendar, turn, liveTourGoods, membership] =
     await Promise.all([
-      getDropProducts(8),
+      getDrop(8),
+      getSaleProducts(8),
       getGolfCalendar(),
       listPosts({ limit: 3 }),
       getProductsByHandle(TOUR_GOODS_HANDLES),
@@ -40,7 +41,8 @@ export default async function HomePage() {
   // without a token). Once it is, an empty or failed read renders nothing
   // rather than stale products with dead image links.
   const shopify = isShopifyConfigured();
-  const drop = shopify ? liveDrop : PLACEHOLDER_DROP;
+  const drop = shopify ? liveDrop : { title: "2027 Collection", products: PLACEHOLDER_DROP };
+  const sale = shopify ? liveSale : [];
   const tourGoods = shopify ? liveTourGoods : PLACEHOLDER_TOUR_GOODS;
 
   // The band shows the whole tour season, not just what's left of it — in the
@@ -65,11 +67,11 @@ export default async function HomePage() {
             schedule={schedule}
             season={season}
           />
-          <DropRail products={drop} />
+          <DropRail drop={drop} sale={sale} />
         </>
       ) : (
         <>
-          <DropRail products={drop} />
+          <DropRail drop={drop} sale={sale} />
           <TourBand
             nextEvent={nextEvent}
             schedule={schedule}
