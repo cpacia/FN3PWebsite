@@ -14,7 +14,13 @@ import { courseLink, daysUntilTrip, PHOENIX_TRIP } from "@/lib/phoenix";
 import { socialMetadata } from "@/lib/seo";
 import { getProduct } from "@/lib/shopify";
 
-export const revalidate = 300;
+/**
+ * Rendered on request, not at build: a build that can't reach Front9 would
+ * otherwise bake in an empty schedule and serve it until the page next
+ * revalidated. The fetches keep their own 5-minute cache, so this doesn't call
+ * the APIs on every visit.
+ */
+export const revalidate = 0;
 
 const T = PHOENIX_TRIP;
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;

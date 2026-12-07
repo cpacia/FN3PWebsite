@@ -15,11 +15,12 @@ import { getMembershipType, listPosts } from "@/lib/providers/front9";
 import { getDrop, getProductsByHandle, getSaleProducts, isShopifyConfigured } from "@/lib/shopify";
 
 /**
- * Every data source degrades to empty rather than throwing, so this revalidate
- * window is safe even while Shopify is unconfigured — the page just renders the
- * sections that have content.
+ * Rendered on request, not at build: a build that can't reach Front9 would
+ * otherwise bake in an empty schedule and serve it until the page next
+ * revalidated. The fetches keep their own 5-minute cache, so this doesn't call
+ * the APIs on every visit.
  */
-export const revalidate = 300;
+export const revalidate = 0;
 
 /** The three non-apparel SKUs the store sells as products. */
 const TOUR_GOODS_HANDLES = [TOUR_MEMBERSHIP_PRODUCT, "fn3p-ghin-club", PHOENIX_TRIP.productHandle];

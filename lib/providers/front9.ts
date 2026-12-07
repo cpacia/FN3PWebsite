@@ -1208,11 +1208,15 @@ export async function listLeagues(): Promise<League[]> {
   const url = `${cfg.apiUrl}/orgs/${encodeURIComponent(cfg.org)}/event-series`;
   try {
     const res = await fetch(url, { headers: ACCEPT_JSON, next: { revalidate: 300 } });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      console.warn(`[front9] leagues: ${res.status} from ${url}`);
+      return [];
+    }
     const data = (await res.json()) as Front9League[] | null;
     const origin = apiOrigin(cfg.apiUrl);
     return (data ?? []).map((l) => toLeague(l, origin));
-  } catch {
+  } catch (err) {
+    console.warn(`[front9] leagues: request to ${url} failed`, err);
     return [];
   }
 }

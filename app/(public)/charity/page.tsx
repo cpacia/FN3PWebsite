@@ -6,7 +6,13 @@ import { StickerBadge } from "@/components/ui/StickerBadge";
 import { dateLabel, eventPath, getGolfCalendar, isPast } from "@/lib/golf";
 import { socialMetadata } from "@/lib/seo";
 
-export const revalidate = 300;
+/**
+ * Rendered on request, not at build: a build that can't reach Front9 would
+ * otherwise bake in an empty schedule and serve it until the page next
+ * revalidated. The fetches keep their own 5-minute cache, so this doesn't call
+ * the APIs on every visit.
+ */
+export const revalidate = 0;
 
 export const metadata: Metadata = socialMetadata({
   title: "Charity Events",
