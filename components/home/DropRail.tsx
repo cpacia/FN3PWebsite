@@ -11,7 +11,8 @@ type Tab = { key: string; label: string; products: ProductCardData[]; link: { hr
  * The current drop, with a second tab for marked-down gear when anything is on
  * sale. Tabs rather than a rotating carousel: the grid never moves out from
  * under someone reading it, and the "On Sale" label says there's a sale
- * without anyone having to wait for a slide. With one non-empty shelf there
+ * without anyone having to wait for a slide. The sale tab wears the cards'
+ * orange "Sale" colour, with a pulsing dot until it's first opened. With one non-empty shelf there
  * are no tabs at all, so outside a sale the section is just the drop.
  *
  * A horizontal scroller on mobile and a grid from `sm` up — the rail must
@@ -43,6 +44,11 @@ export function DropRail({
   ).filter((t) => t.products.length > 0);
 
   const [activeKey, setActiveKey] = useState("drop");
+  const [sawSale, setSawSale] = useState(false);
+  const select = (key: string) => {
+    setActiveKey(key);
+    if (key === "sale") setSawSale(true);
+  };
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   if (tabs.length === 0) return null;
@@ -54,7 +60,7 @@ export function DropRail({
     if (!step) return;
     e.preventDefault();
     const next = (i + step + tabs.length) % tabs.length;
-    setActiveKey(tabs[next].key);
+    select(tabs[next].key);
     buttons.current[next]?.focus();
   };
 
@@ -77,13 +83,26 @@ export function DropRail({
                   aria-selected={on}
                   aria-controls={`drop-panel-${t.key}`}
                   tabIndex={on ? 0 : -1}
-                  onClick={() => setActiveKey(t.key)}
+                  onClick={() => select(t.key)}
                   onKeyDown={(e) => onKeyDown(e, i)}
-                  className={`cursor-pointer rounded-full border-2 border-fn-ink px-4 py-1.5 font-display text-xs font-bold uppercase tracking-[0.14em] transition-colors ${
-                    on ? "bg-fn-ink text-fn-paper" : "text-fn-ink hover:bg-fn-ink/5"
+                  className={`relative cursor-pointer rounded-full border-2 border-fn-ink px-4 py-1.5 font-display text-xs font-bold uppercase tracking-[0.14em] transition-colors ${
+                    t.key === "sale"
+                      ? on
+                        ? "bg-fn-ink text-fn-marg"
+                        : "bg-fn-marg text-fn-ink hover:brightness-95"
+                      : on
+                        ? "bg-fn-ink text-fn-paper"
+                        : "text-fn-ink hover:bg-fn-ink/5"
                   }`}
                 >
                   {t.label}
+                  {t.key === "sale" && !sawSale && (
+                    // A beacon on the sale tab until it's been opened once.
+                    <span aria-hidden className="absolute -right-1 -top-1 flex size-3">
+                      <span className="absolute inset-0 rounded-full bg-fn-ink/60 motion-safe:animate-ping" />
+                      <span className="relative size-3 rounded-full border-2 border-fn-paper bg-fn-ink" />
+                    </span>
+                  )}
                 </button>
               );
             })}
