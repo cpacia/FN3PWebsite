@@ -45,7 +45,7 @@ export function Hero({
       <div className="mx-auto max-w-7xl">
         <div className="animate-rise max-w-3xl rounded-3xl bg-fn-paper p-8 shadow-[0_24px_70px_-30px_rgba(11,79,99,0.55)] sm:p-12 lg:p-14">
           <StickerBadge tone="accent" className="mb-6">
-            Gray, Maine · Est. 2019
+            Living the brand since 2018
           </StickerBadge>
 
           <h1 className="font-display text-5xl font-black uppercase leading-[0.88] text-fn-ink sm:text-7xl lg:text-8xl">

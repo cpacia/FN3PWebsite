@@ -101,7 +101,7 @@ function LeagueCard({ schedule: { league, events } }: { schedule: LeagueSchedule
   const facts = [
     { label: "Format", value: league.seasonLabel || teamSizeLabel(league.entrySize) },
     { label: "When", value: league.scheduleLabel || dateLabel(league.startDate, league.endDate) },
-    { label: "Weeks", value: String(events.length || league.linkedEventCount) },
+    { label: "Weeks", value: String(events.length || league.linkedEventCount || "—") },
     {
       label: "Entry",
       value: fee != null ? `${money(fee)} ${league.feePerEntry ? "/ team" : "/ player"}` : "—",

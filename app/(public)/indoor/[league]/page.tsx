@@ -66,7 +66,7 @@ export default async function LeaguePage({ params }: Params) {
         imageUrl={league.imageUrl}
         facts={[
           { label: "Play", value: teamSizeLabel(league.entrySize) },
-          { label: "Weeks", value: String(weeks.length || league.linkedEventCount) },
+          { label: "Weeks", value: String(weeks.length || league.linkedEventCount || "—") },
           {
             label: "Field",
             value:
