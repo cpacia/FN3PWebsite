@@ -31,13 +31,13 @@ export function Hero({
         }`
       : tourFirst
         ? "The FN3P Golf Tour · Maine & New England"
-        : "2026 Collection · Out now";
+        : "2027 Collection · Out now";
 
   const primary = tourFirst
     ? { href: "/tour", label: "Join the tour" }
-    : { href: "/shop", label: "Shop 2026" };
+    : { href: "/shop", label: "Shop all" };
   const secondary = tourFirst
-    ? { href: "/shop", label: "Shop 2026" }
+    ? { href: "/shop", label: "Shop all" }
     : { href: "/tour", label: "The tour" };
 
   return (

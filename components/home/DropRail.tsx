@@ -10,7 +10,7 @@ type Tab = { key: string; label: string; products: ProductCardData[]; link: { hr
 /**
  * The current drop, with a second tab for marked-down gear when anything is on
  * sale. Tabs rather than a rotating carousel: the grid never moves out from
- * under someone reading it, and the "On Sale" label says there's a sale
+ * under someone reading it, and the "Garage Sale" label says there's a sale
  * without anyone having to wait for a slide. The sale tab wears the cards'
  * orange "Sale" colour, with a pulsing dot until it's first opened. With one non-empty shelf there
  * are no tabs at all, so outside a sale the section is just the drop.
@@ -36,7 +36,7 @@ export function DropRail({
       },
       {
         key: "sale",
-        label: "On Sale",
+        label: "Garage Sale",
         products: sale,
         link: { href: "/shop/sale", label: "Shop the sale →" },
       },
