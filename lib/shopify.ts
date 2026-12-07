@@ -209,6 +209,19 @@ export function formatMoney(amount: string | number, currency: string): string {
   }).format(n);
 }
 
+/**
+ * What Shopify's analytics scripts need to attribute visits to the store (see
+ * components/analytics/ShopifyAnalytics). Null when the store isn't reachable,
+ * in which case the scripts are left off the page.
+ */
+export async function getShopAnalyticsIdentity(): Promise<{
+  shopId: string;
+  myshopifyDomain: string;
+} | null> {
+  const data = await storefront<{ shop: { id: string } }>(`{ shop { id } }`, {}, 86_400);
+  return data?.shop.id ? { shopId: data.shop.id, myshopifyDomain: DOMAIN } : null;
+}
+
 export function isShopifyConfigured(): boolean {
   return DOMAIN !== "" && TOKEN !== "";
 }

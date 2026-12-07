@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ProductViewTracker } from "@/components/analytics/trackers";
 import { ProductForm } from "@/components/shop/ProductForm";
 import { ProductGallery } from "@/components/shop/ProductGallery";
 import { shopViewHref } from "@/components/shop/ShopPage";
@@ -47,6 +48,9 @@ export default async function ProductPage({ params }: Params) {
     )
     .slice(0, 4);
 
+  // Shopify's product view: the first variant in stock, as Hydrogen reports it.
+  const viewedVariant = product.variants.find((v) => v.availableForSale) ?? product.variants[0];
+
   const prices = product.variants.map((v) => v.price);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -72,6 +76,18 @@ export default async function ProductPage({ params }: Params) {
 
   return (
     <>
+      {viewedVariant && (
+        <ProductViewTracker
+          product={{
+            id: product.id,
+            title: product.title,
+            variantId: viewedVariant.id,
+            variantTitle:
+              viewedVariant.selectedOptions.map((o) => o.value).join(" / ") || "Default Title",
+            price: viewedVariant.price.toFixed(2),
+          }}
+        />
+      )}
       <script
         type="application/ld+json"
         // Escape "<" so description text can't close the script element.
