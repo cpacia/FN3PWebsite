@@ -4,15 +4,22 @@ import { PrintPanel } from "@/components/ui/PrintPanel";
 import { StickerBadge } from "@/components/ui/StickerBadge";
 import { SHOP_CATEGORIES, type ShopCategory, type ShopProduct } from "@/lib/shopify";
 
-/** A shop view: everything, one category, or the markdowns. */
-export type ShopView = "all" | ShopCategory | "sale";
+/**
+ * A shop view: everything, the current drop (SHOPIFY_DROP_COLLECTION, at a
+ * fixed /shop/drop so links survive the next season's collection), one
+ * category, or the markdowns.
+ */
+export type ShopView = "all" | "drop" | ShopCategory | "sale";
 
 export function shopViewHref(view: ShopView): string {
   return view === "all" ? "/shop" : `/shop/${view}`;
 }
 
 export function inView(p: ShopProduct, view: ShopView): boolean {
-  return view === "all" ? true : view === "sale" ? p.onSale : p.category === view;
+  if (view === "all") return true;
+  if (view === "drop") return p.dropRank != null;
+  if (view === "sale") return p.onSale;
+  return p.category === view;
 }
 
 const HEADINGS: Record<ShopView, { title: string; blurb: string }> = {
@@ -20,6 +27,7 @@ const HEADINGS: Record<ShopView, { title: string; blurb: string }> = {
     title: "The Shop",
     blurb: "Golf apparel from Gray, Maine. Loud prints, good fits, built for the course and the after-party.",
   },
+  drop: { title: "The Drop", blurb: "The new season's prints, fresh off the press." },
   sale: { title: "Sale", blurb: "Last season's prints, marked down. Once a size is gone, it's gone." },
   ...Object.fromEntries(SHOP_CATEGORIES.map((c) => [c.slug, { title: c.label, blurb: c.blurb }])),
 } as Record<ShopView, { title: string; blurb: string }>;
@@ -29,10 +37,24 @@ const HEADINGS: Record<ShopView, { title: string; blurb: string }> = {
  * category tabs, then the grid. Tabs only list views that have products in
  * them, so an empty category never shows up as a dead end.
  */
-export function ShopPage({ products, view }: { products: ShopProduct[]; view: ShopView }) {
+export function ShopPage({
+  products,
+  view,
+  dropTitle,
+}: {
+  products: ShopProduct[];
+  view: ShopView;
+  /** The drop collection's title in Shopify, which names its tab and heading. */
+  dropTitle: string;
+}) {
   type Tab = { view: ShopView; label: string; count: number };
   const tabs = ([
     { view: "all", label: "All", count: products.length },
+    {
+      view: "drop",
+      label: dropTitle || "The Drop",
+      count: products.filter((p) => p.dropRank != null).length,
+    },
     ...SHOP_CATEGORIES.map((c) => ({
       view: c.slug as ShopView,
       label: c.label,
@@ -42,7 +64,8 @@ export function ShopPage({ products, view }: { products: ShopProduct[]; view: Sh
   ] as Tab[]).filter((t) => t.count > 0 || t.view === view);
 
   const shown = products.filter((p) => inView(p, view));
-  const heading = HEADINGS[view];
+  const heading =
+    view === "drop" && dropTitle ? { ...HEADINGS.drop, title: dropTitle } : HEADINGS[view];
 
   return (
     <>
@@ -88,7 +111,7 @@ export function ShopPage({ products, view }: { products: ShopProduct[]; view: Sh
         </nav>
 
         {shown.length > 0 ? (
-          <ShopGrid products={shown} />
+          <ShopGrid products={shown} curated={view === "drop"} />
         ) : (
           <div className="rounded-3xl border-2 border-dashed border-fn-line px-6 py-20 text-center">
             <p className="font-display text-3xl font-black uppercase text-fn-ink">

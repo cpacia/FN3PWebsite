@@ -46,6 +46,11 @@ export interface ShopProduct extends ProductCard {
   createdAt: string;
   /** Position in Shopify's best-selling order, for "Featured". */
   rank: number;
+  /**
+   * Position in the drop collection (SHOPIFY_DROP_COLLECTION), in the order
+   * it's sorted in Shopify admin; null when the product isn't in the drop.
+   */
+  dropRank: number | null;
 }
 
 /**
@@ -349,6 +354,7 @@ type CatalogueNode = ProductCardNode & {
  * out (see isMerch). Empty when Shopify is unconfigured or the request fails.
  */
 export async function getShopProducts(): Promise<ShopProduct[]> {
+  const dropOrder = getDropOrder();
   const nodes: CatalogueNode[] = [];
   let cursor: string | null = null;
   // 250 is the page cap; the catalogue is ~40 products, so this is one request.
@@ -365,7 +371,9 @@ export async function getShopProducts(): Promise<ShopProduct[]> {
     cursor = data.products.pageInfo.endCursor;
   }
 
+  const dropHandles = (await dropOrder).handles;
   return nodes.flatMap((node, rank) => {
+    const dropIndex = dropHandles.indexOf(node.handle);
     const collections = node.collections.edges.map((e) => e.node.handle);
     if (!isMerch(node.handle, collections)) return [];
     const card = toProductCard(node);
@@ -382,6 +390,7 @@ export async function getShopProducts(): Promise<ShopProduct[]> {
         priceValue: parseFloat(node.priceRange.minVariantPrice.amount),
         createdAt: node.createdAt,
         rank,
+        dropRank: dropIndex >= 0 ? dropIndex : null,
       },
     ];
   });
@@ -426,6 +435,34 @@ export async function getCollection(
  */
 export async function getDrop(first = 8): Promise<{ title: string; products: ProductCard[] }> {
   return (await getCollection(DROP_COLLECTION, first)) ?? { title: "", products: [] };
+}
+
+const DROP_ORDER_QUERY = `
+  query DropOrder($handle: String!) {
+    collectionByHandle(handle: $handle) {
+      title
+      products(first: 250) { edges { node { handle } } }
+    }
+  }
+`;
+
+/**
+ * The drop collection's title and its product handles, in the collection's
+ * sort order from Shopify admin (the Storefront API's COLLECTION_DEFAULT), so a
+ * manual arrangement there is the order the shop's drop tab shows. Empty when
+ * the collection is missing or Shopify is unreachable.
+ */
+export async function getDropOrder(): Promise<{ title: string; handles: string[] }> {
+  const data = await storefront<{
+    collectionByHandle: {
+      title: string;
+      products: { edges: { node: { handle: string } }[] };
+    } | null;
+  }>(DROP_ORDER_QUERY, { handle: DROP_COLLECTION }, 300);
+  const c = data?.collectionByHandle;
+  return c
+    ? { title: c.title, handles: c.products.edges.map((e) => e.node.handle) }
+    : { title: "", handles: [] };
 }
 
 /**

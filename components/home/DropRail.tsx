@@ -32,7 +32,7 @@ export function DropRail({
         key: "drop",
         label: drop.title || "New arrivals",
         products: drop.products,
-        link: { href: "/shop", label: "Shop all →" },
+        link: { href: "/shop/drop", label: "Shop all →" },
       },
       {
         key: "sale",

@@ -30,16 +30,20 @@ type SortKey = keyof typeof SORTS;
 /**
  * The product grid and its sort. Sorting happens here, over the products the
  * page already rendered, so category pages stay static. Sold-out products sink
- * to the end whatever the sort.
+ * to the end whatever the sort, except in a curated grid (the drop), whose
+ * Featured order is exactly the collection's order in Shopify admin.
  */
-export function ShopGrid({ products }: { products: ShopProduct[] }) {
+export function ShopGrid({ products, curated = false }: { products: ShopProduct[]; curated?: boolean }) {
   const [sort, setSort] = useState<SortKey>("featured");
   const sorted = useMemo(
     () =>
       [...products].sort(
-        (a, b) => Number(!a.availableForSale) - Number(!b.availableForSale) || SORTS[sort].by(a, b),
+        curated && sort === "featured"
+          ? (a, b) => (a.dropRank ?? Infinity) - (b.dropRank ?? Infinity)
+          : (a, b) =>
+              Number(!a.availableForSale) - Number(!b.availableForSale) || SORTS[sort].by(a, b),
       ),
-    [products, sort],
+    [products, sort, curated],
   );
 
   return (
