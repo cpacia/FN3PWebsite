@@ -725,14 +725,25 @@ function simSettings(labels: Record<string, string>): { label: string; value: st
   }));
 }
 
-/** The event's men's tee on this round (falling back to the first listed), totalled over the holes played. */
+/**
+ * The event's men's tee on this round, totalled over the holes played. Falls
+ * back to the women's tee, then the first tee listed. Each is looked up in its
+ * own gender's tee sets first: Front9 lists the women's sets first, and a tee
+ * name like "White" can be in both.
+ */
 function roundTee(
   round: Front9Round,
-  wanted: string[],
+  wanted: { men: string | null; women: string | null },
 ): EventRoundDetail["tee"] {
   const groups = round.course?.tees ?? {};
   const all = Object.values(groups).flat();
-  const tee = all.find((t) => wanted.includes(t.teeName.toLowerCase())) ?? all[0];
+  const named = (name: string | null, group: string) => {
+    if (!name) return undefined;
+    const n = name.toLowerCase();
+    const is = (t: Front9Tee) => t.teeName.toLowerCase() === n;
+    return (groups[group] ?? []).find(is) ?? all.find(is);
+  };
+  const tee = named(wanted.men, "male") ?? named(wanted.women, "female") ?? all[0];
   if (!tee) return null;
   const holes = tee.holes ?? [];
   if (holes.length === 0) {
@@ -747,7 +758,10 @@ function roundTee(
   };
 }
 
-function toRoundDetail(r: Front9Round, wantedTees: string[]): EventRoundDetail {
+function toRoundDetail(
+  r: Front9Round,
+  wantedTees: { men: string | null; women: string | null },
+): EventRoundDetail {
   const loc = r.course?.location;
   // Simulator courses come back with a region for an address ("California, US").
   const address = r.indoorSetup ? "" : (loc?.address ?? "").trim();
@@ -800,9 +814,7 @@ export async function getEventDetail(slug: string): Promise<EventDetail | null> 
       totalPlayers: registered,
       entries: field.isTeamEvent ? field.teams.length : registered,
     };
-    const wanted = [e.menTeeId, e.womenTeeId]
-      .filter((t): t is string => !!t)
-      .map((t) => t.toLowerCase());
+    const wanted = { men: e.menTeeId?.trim() || null, women: e.womenTeeId?.trim() || null };
     const roundDetails = (e.rounds ?? []).map((r) => toRoundDetail(r, wanted));
     const primary =
       roundDetails[0]?.competitions.find((c) => c.primary) ?? roundDetails[0]?.competitions[0];
