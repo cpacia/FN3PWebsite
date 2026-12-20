@@ -11,13 +11,13 @@ import {
   dateLabel,
   defaultSeason,
   eventPath,
+  formatCents,
   getGolfCalendar,
   nextUp,
   seasonYears,
-  TOUR_MEMBERSHIP,
 } from "@/lib/golf";
 import { CHAMPIONSHIP_TAGS } from "@/lib/championship";
-import { getMembershipType, getTourStandings, listEvents } from "@/lib/providers/front9";
+import { getTourStandings, listEvents, listMembershipTypes } from "@/lib/providers/front9";
 import { socialMetadata } from "@/lib/seo";
 
 export const revalidate = 300;
@@ -41,12 +41,12 @@ export default async function TourPage({
 }: {
   searchParams: Promise<{ season?: string }>;
 }) {
-  const [{ season: rawSeason }, calendar, standings, playoffs, membership] = await Promise.all([
+  const [{ season: rawSeason }, calendar, standings, playoffs, memberships] = await Promise.all([
     searchParams,
     getGolfCalendar(),
     getTourStandings(),
     listEvents({ tag: CHAMPIONSHIP_TAGS }),
-    getMembershipType(TOUR_MEMBERSHIP),
+    listMembershipTypes(),
   ]);
 
   const years = seasonYears(calendar.tour);
@@ -100,13 +100,21 @@ export default async function TourPage({
                 {next.registrationOpen ? "Enter the next event" : "Next event"}
               </ButtonLink>
             )}
-            <TourMembershipButton
-              plan={membership}
-              back="/tour"
-              className="border-2 border-fn-ink text-fn-ink hover:bg-fn-ink hover:text-fn-paper"
-            >
-              Tour membership
-            </TourMembershipButton>
+            {/* One button per Front9 plan; with none, the Shopify fallback. */}
+            {(memberships.length > 0 ? memberships : [null]).map((plan) => (
+              <TourMembershipButton
+                key={plan?.id ?? "shopify"}
+                plan={plan}
+                back="/tour"
+                className="border-2 border-fn-ink text-fn-ink hover:bg-fn-ink hover:text-fn-paper"
+              >
+                {plan
+                  ? [plan.name, plan.priceCents != null && formatCents(plan.priceCents)]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : "Tour membership"}
+              </TourMembershipButton>
+            ))}
             <Link
               href="/tour/rules"
               className="font-display text-sm font-bold uppercase tracking-[0.12em] text-fn-ink underline underline-offset-4 hover:opacity-70"

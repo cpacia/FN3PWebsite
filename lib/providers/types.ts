@@ -278,7 +278,7 @@ export interface Scorecard {
   rounds: ScorecardRound[];
 }
 
-/** A membership plan sold through Front9 (the tour membership). */
+/** A membership plan sold through Front9 (tour membership, with or without GHIN). */
 export interface MembershipType {
   id: number;
   name: string;

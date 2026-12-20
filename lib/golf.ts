@@ -21,14 +21,13 @@ import { formatDate } from "@/lib/seo";
 
 export type EventKind = "tour" | "charity" | "league" | "phoenix";
 
-/**
- * The tour membership's plan name in Front9. The plan is looked up by this name
- * rather than an id, so it survives being recreated; rename both together.
- */
-export const TOUR_MEMBERSHIP = "FN3P Tour Membership";
-
-/** Shopify product the membership CTAs fall back to until the Front9 plan exists. */
+/** Shopify product the membership CTAs fall back to when Front9 lists no plans. */
 export const TOUR_MEMBERSHIP_PRODUCT = "fn3p-golf-tour";
+
+/** "$100.00" — two decimals, to match the Shopify prices shown beside it. */
+export function formatCents(cents: number): string {
+  return `$${(cents / 100).toFixed(2)}`;
+}
 
 /** The Front9 tag that files an event under Charity. Matching is exact. */
 export const CHARITY_TAG = "charity";

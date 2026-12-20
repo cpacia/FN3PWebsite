@@ -10,8 +10,8 @@ import { TourGoods } from "@/components/home/TourGoods";
 import { PLACEHOLDER_DROP, PLACEHOLDER_TOUR_GOODS } from "@/lib/fixtures/products";
 import { daysUntilTrip, PHOENIX_TRIP } from "@/lib/phoenix";
 import { getSeasonMode } from "@/lib/season";
-import { defaultSeason, getGolfCalendar, nextUp, TOUR_MEMBERSHIP, TOUR_MEMBERSHIP_PRODUCT } from "@/lib/golf";
-import { getMembershipType, listPosts } from "@/lib/providers/front9";
+import { defaultSeason, getGolfCalendar, nextUp, TOUR_MEMBERSHIP_PRODUCT } from "@/lib/golf";
+import { listMembershipTypes, listPosts } from "@/lib/providers/front9";
 import { getDrop, getProductsByHandle, getSaleProducts, isShopifyConfigured } from "@/lib/shopify";
 
 /**
@@ -28,14 +28,14 @@ const TOUR_GOODS_HANDLES = [TOUR_MEMBERSHIP_PRODUCT, "fn3p-ghin-club", PHOENIX_T
 export default async function HomePage() {
   const mode = getSeasonMode();
 
-  const [liveDrop, liveSale, calendar, turn, liveTourGoods, membership] =
+  const [liveDrop, liveSale, calendar, turn, liveTourGoods, memberships] =
     await Promise.all([
       getDrop(8),
       getSaleProducts(8),
       getGolfCalendar(),
       listPosts({ limit: 3 }),
       getProductsByHandle(TOUR_GOODS_HANDLES),
-      getMembershipType(TOUR_MEMBERSHIP),
+      listMembershipTypes(),
     ]);
 
   // Placeholders only stand in when Shopify isn't configured at all (local dev
@@ -85,7 +85,7 @@ export default async function HomePage() {
       <PhoenixFeature daysOut={daysUntilTrip()} />
       <CategoryTiles />
       <TheTurnRail posts={turn.posts} />
-      <TourGoods products={tourGoods} membership={membership} />
+      <TourGoods products={tourGoods} memberships={memberships} />
       <Sponsors />
     </>
   );

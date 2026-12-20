@@ -621,23 +621,25 @@ interface Front9MembershipType {
 }
 
 /**
- * A membership plan by its name in Front9, matched without regard to case or
- * spacing. Null when unconfigured, not found, or on error — callers fall back
- * to the Shopify product while the plan doesn't exist yet.
+ * Every membership plan the org sells, in Front9's order. Empty when
+ * unconfigured, when there are none, or on error — callers fall back to the
+ * Shopify product.
  */
-export async function getMembershipType(name: string): Promise<MembershipType | null> {
+export async function listMembershipTypes(): Promise<MembershipType[]> {
   const cfg = front9OrgBase();
-  if (!cfg) return null;
-  const key = name.trim().replace(/\s+/g, " ").toLowerCase();
+  if (!cfg) return [];
   const url = `${cfg.apiUrl}/orgs/${encodeURIComponent(cfg.org)}/membership-types`;
   try {
     const res = await fetch(url, { headers: ACCEPT_JSON, next: { revalidate: 300 } });
-    if (!res.ok) return null;
+    if (!res.ok) return [];
     const types = (await res.json()) as Front9MembershipType[];
-    const t = types.find((m) => (m.name ?? "").trim().replace(/\s+/g, " ").toLowerCase() === key);
-    return t ? { id: t.id, name: (t.name ?? "").trim(), priceCents: t.price ?? null } : null;
+    return types.map((t) => ({
+      id: t.id,
+      name: (t.name ?? "").trim() || "Membership",
+      priceCents: t.price ?? null,
+    }));
   } catch {
-    return null;
+    return [];
   }
 }
 

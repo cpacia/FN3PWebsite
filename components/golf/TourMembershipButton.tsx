@@ -6,9 +6,9 @@ import type { MembershipType } from "@/lib/providers/types";
 import { joinTour } from "@/lib/registration";
 
 /**
- * The tour membership CTA. With the Front9 plan it's a form that mints a hosted
- * checkout (lib/registration.ts); until the plan exists in Front9 it falls back
- * to the Shopify product, so the button never goes dead.
+ * A tour membership CTA. With a Front9 plan it's a form that mints that plan's
+ * hosted checkout (lib/registration.ts); with none it falls back to the Shopify
+ * product, so the button never goes dead.
  */
 export function TourMembershipButton({
   plan,
@@ -42,7 +42,7 @@ export function TourMembershipButton({
     );
   }
   return (
-    <form action={joinTour.bind(null, back)} className="contents">
+    <form action={joinTour.bind(null, back, plan.id)} className="contents">
       <RegisterButton className={className} unstyled={unstyled}>
         {children}
       </RegisterButton>
