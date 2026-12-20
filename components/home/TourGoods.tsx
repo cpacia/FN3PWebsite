@@ -29,11 +29,12 @@ const BLURBS: Record<string, string> = {
     "Six days in Scottsdale. Three courses, a Sunday skybox, payment plan available.",
 };
 
-/** Front9 plans carry no description, so the copy keys off the plan's name. */
-function membershipBlurb(m: MembershipType): string {
-  return /\bghin\b/i.test(m.name)
-    ? `${BLURBS[TOUR_MEMBERSHIP_PRODUCT]} Includes your official GHIN handicap.`
-    : BLURBS[TOUR_MEMBERSHIP_PRODUCT];
+/** What every membership includes. Front9 plans carry no description of their own. */
+const MEMBER_PERKS = ["Discounted entry fees", "Free shipping on store purchases"];
+
+/** The perks to list for a plan; the GHIN one is told apart by its name. */
+function membershipPerks(m: MembershipType): string[] {
+  return /\bghin\b/i.test(m.name) ? [...MEMBER_PERKS, "Official GHIN handicap"] : MEMBER_PERKS;
 }
 
 export function TourGoods({
@@ -63,7 +64,19 @@ export function TourGoods({
                 <h3 className="font-display text-2xl font-extrabold uppercase leading-tight text-fn-ink">
                   {m.name}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-fn-ink-soft">{membershipBlurb(m)}</p>
+                <p className="mt-3 text-sm leading-relaxed text-fn-ink-soft">
+                  {BLURBS[TOUR_MEMBERSHIP_PRODUCT]}
+                </p>
+                <ul className="mt-4 space-y-1.5 text-sm font-medium text-fn-ink">
+                  {membershipPerks(m).map((perk) => (
+                    <li key={perk} className="flex gap-2">
+                      <span aria-hidden className="text-fn-accent-deep">
+                        ✦
+                      </span>
+                      {perk}
+                    </li>
+                  ))}
+                </ul>
               </div>
               <div className="mt-8 flex items-baseline justify-between border-t border-fn-line pt-5">
                 <span className="tabular font-display text-2xl font-black text-fn-ink">
