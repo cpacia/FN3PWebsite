@@ -15,7 +15,7 @@ export async function getAnnouncements(): Promise<string[]> {
     next
       ? `Next on tour · ${next.course || next.name} · ${formatDate(next.date)}`
       : "FN3P Tour · Indoor leagues & charity scrambles all year",
-    "Buy 3 items from the 2026 collection & save 30%",
+    "Buy 3 items from the 2027 collection & save 30%",
     `WM Phoenix Open ${PHOENIX_TRIP.year} · ${PHOENIX_TRIP.dateLabel} · Payment plan available`,
   ];
 }
