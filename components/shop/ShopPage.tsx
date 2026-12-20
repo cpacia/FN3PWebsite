@@ -79,6 +79,9 @@ export function ShopPage({
               {heading.title}
             </h1>
             <p className="mt-3 max-w-md text-base leading-relaxed text-fn-ink-soft">{heading.blurb}</p>
+            <p className="mt-4 font-display text-sm font-bold uppercase tracking-[0.12em] text-fn-ink">
+              Free shipping on orders $69 or above
+            </p>
           </div>
         </div>
       </PrintPanel>
